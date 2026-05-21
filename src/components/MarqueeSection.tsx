@@ -1,0 +1,124 @@
+import React, { useState, useEffect, useRef } from "react";
+
+const ROW_1_IMAGES = [
+  "https://motionsites.ai/assets/hero-space-voyage-preview-eECLH3Yc.gif",
+  "https://motionsites.ai/assets/hero-codenest-preview-Cgppc2qV.gif",
+  "https://motionsites.ai/assets/hero-vex-ventures-preview-BczMFIiw.gif",
+  "https://motionsites.ai/assets/hero-stellar-ai-v2-preview-DjvxjG3C.gif",
+  "https://motionsites.ai/assets/hero-asme-preview-B_nGDnTP.gif",
+  "https://motionsites.ai/assets/hero-transform-data-preview-Cx5OU29N.gif",
+  "https://motionsites.ai/assets/hero-vitara-preview-Cjz2QYyU.gif",
+  "https://motionsites.ai/assets/hero-terra-preview-BFjrCr7T.gif",
+  "https://motionsites.ai/assets/hero-skyelite-preview-DHaZIgUv.gif",
+  "https://motionsites.ai/assets/hero-aethera-preview-DknSlcTa.gif",
+  "https://motionsites.ai/assets/hero-designpro-preview-D8c5_een.gif",
+];
+
+const ROW_2_IMAGES = [
+  "https://motionsites.ai/assets/hero-stellar-ai-preview-D3HL6bw1.gif",
+  "https://motionsites.ai/assets/hero-xportfolio-preview-D4A8maiC.gif",
+  "https://motionsites.ai/assets/hero-orbit-web3-preview-BXt4OttD.gif",
+  "https://motionsites.ai/assets/hero-nexora-preview-cx5HmUgo.gif",
+  "https://motionsites.ai/assets/hero-evr-ventures-preview-DZxeVFEX.gif",
+  "https://motionsites.ai/assets/hero-planet-orbit-preview-DWAP8Z1P.gif",
+  "https://motionsites.ai/assets/hero-new-era-preview-CocuDUm9.gif",
+  "https://motionsites.ai/assets/hero-wealth-preview-B70idl_u.gif",
+  "https://motionsites.ai/assets/hero-luminex-preview-CxOP7ce6.gif",
+  "https://motionsites.ai/assets/hero-celestia-preview-0yO3jXO8.gif",
+];
+
+// Tripled lists for seamless horizontal loop presentation
+const ROW_1_TRIPLED = [...ROW_1_IMAGES, ...ROW_1_IMAGES, ...ROW_1_IMAGES];
+const ROW_2_TRIPLED = [...ROW_2_IMAGES, ...ROW_2_IMAGES, ...ROW_2_IMAGES];
+
+export default function MarqueeSection() {
+  const [offset, setOffset] = useState(0);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!sectionRef.current) return;
+      const rect = sectionRef.current.getBoundingClientRect();
+      const sectionTop = rect.top + window.scrollY;
+      // Formula: (window.scrollY - sectionTop + window.innerHeight) * 0.3
+      const computedOffset = (window.scrollY - sectionTop + window.innerHeight) * 0.3;
+      setOffset(computedOffset);
+    };
+
+    // Initialize position
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  // Compute translateX transforms for each row
+  const row1Transform = `translateX(${offset - 200}px)`;
+  const row2Transform = `translateX(${-(offset - 200)}px)`;
+
+  return (
+    <section
+      id="marquee"
+      ref={sectionRef}
+      className="bg-[#0C0C0C] pt-24 sm:pt-32 md:pt-40 pb-10 overflow-hidden w-full select-none"
+    >
+      <div className="flex flex-col gap-3 w-full marquee-container">
+        {/* Row 1 - Moves RIGHT on scroll */}
+        <div className="w-full overflow-hidden">
+          <div
+            className="flex gap-3 transition-transform duration-75 ease-out"
+            style={{
+              transform: row1Transform,
+              willChange: "transform",
+            }}
+          >
+            {ROW_1_TRIPLED.map((url, index) => (
+              <div
+                key={`r1-${index}`}
+                className="flex-shrink-0"
+                style={{ width: "420px", height: "270px" }}
+              >
+                <img
+                  src={url}
+                  alt={`Marquee Row 1 Tile ${index + 1}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover rounded-2xl grayscale hover:grayscale-0 transition-all duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Row 2 - Moves LEFT on scroll */}
+        <div className="w-full overflow-hidden">
+          <div
+            className="flex gap-3 transition-transform duration-75 ease-out"
+            style={{
+              transform: row2Transform,
+              willChange: "transform",
+            }}
+          >
+            {ROW_2_TRIPLED.map((url, index) => (
+              <div
+                key={`r2-${index}`}
+                className="flex-shrink-0"
+                style={{ width: "420px", height: "270px" }}
+              >
+                <img
+                  src={url}
+                  alt={`Marquee Row 2 Tile ${index + 1}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover rounded-2xl grayscale hover:grayscale-0 transition-all duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
